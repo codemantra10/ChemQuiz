@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periodic Element Quiz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="container bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+        <h1 class="text-3xl font-bold text-center mb-2 text-gray-800">Periodic Element Quiz</h1>
+        <p id="round-info" class="text-center text-lg text-gray-600 mb-6"></p>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="space-y-6">
+            <!-- Question area -->
+            <div class="text-center">
+                <p id="score" class="text-lg text-gray-600 mb-2"></p>
+                <p class="text-xl font-medium text-gray-700">What is the name of this element?</p>
+                <h2 id="question-symbol" class="text-6xl font-bold text-blue-600 mt-4"></h2>
+            </div>
+            
+            <!-- Answer input -->
+            <div>
+                <input type="text" id="answer-input" placeholder="Type your answer here..."
+                       class="w-full p-3 text-center border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all duration-200 text-lg">
+            </div>
+
+            <!-- Feedback area -->
+            <div id="feedback" class="text-center h-8"></div>
+
+            <!-- Control buttons -->
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4 mt-6">
+                <button id="submit-button"
+                        class="px-6 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 transition-all duration-200 disabled:opacity-50">
+                    Submit Answer
+                </button>
+                <button id="next-button" disabled
+                        class="px-6 py-3 bg-gray-400 text-white font-bold rounded-xl shadow-lg hover:bg-gray-500 transition-all duration-200 disabled:opacity-50">
+                    Next Question
+                </button>
+            </div>
+        </div>
+
+        <!-- End of quiz message -->
+        <div id="end-message" class="text-center hidden">
+            <h2 id="end-message-title" class="text-4xl font-bold text-green-600 mb-4"></h2>
+            <p id="final-score" class="text-2xl text-gray-700 mb-6"></p>
+            <button id="restart-button"
+                    class="px-8 py-4 bg-purple-600 text-white font-bold rounded-xl shadow-lg hover:bg-purple-700 transition-all duration-200">
+                Restart Quiz
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Array of elements from the provided image
+        const elements = [
+            { symbol: 'H', name: 'Hydrogen' }, { symbol: 'He', name: 'Helium' }, { symbol: 'Li', name: 'Lithium' },
+            { symbol: 'Be', name: 'Beryllium' }, { symbol: 'B', name: 'Boron' }, { symbol: 'C', name: 'Carbon' },
+            { symbol: 'N', name: 'Nitrogen' }, { symbol: 'O', name: 'Oxygen' }, { symbol: 'F', name: 'Fluorine' },
+            { symbol: 'Ne', name: 'Neon' }, { symbol: 'Na', name: 'Sodium' }, { symbol: 'Mg', name: 'Magnesium' },
+            { symbol: 'Al', name: 'Aluminum' }, { symbol: 'Si', name: 'Silicon' }, { symbol: 'P', name: 'Phosphorus' },
+            { symbol: 'S', name: 'Sulfur' }, { symbol: 'Cl', name: 'Chlorine' }, { symbol: 'Ar', name: 'Argon' },
+            { symbol: 'K', name: 'Potassium' }, { symbol: 'Ca', name: 'Calcium' }, { symbol: 'Sc', name: 'Scandium' },
+            { symbol: 'Ti', name: 'Titanium' }, { symbol: 'V', name: 'Vanadium' }, { symbol: 'Cr', name: 'Chromium' },
+            { symbol: 'Mn', name: 'Manganese' }, { symbol: 'Fe', name: 'Iron' }, { symbol: 'Co', name: 'Cobalt' },
+            { symbol: 'Ni', name: 'Nickel' }, { symbol: 'Cu', name: 'Copper' }, { symbol: 'Zn', name: 'Zinc' },
+            { symbol: 'Ga', name: 'Gallium' }, { symbol: 'Ge', name: 'Germanium' }, { symbol: 'As', name: 'Arsenic' },
+            { symbol: 'Se', name: 'Selenium' }, { symbol: 'Br', name: 'Bromine' }, { symbol: 'Kr', name: 'Krypton' },
+            { symbol: 'Rb', name: 'Rubidium' }, { symbol: 'Sr', name: 'Strontium' }, { symbol: 'Ag', name: 'Silver' },
+            { symbol: 'Cd', name: 'Cadmium' }, { symbol: 'In', name: 'Indium' }, { symbol: 'Sn', name: 'Tin' },
+            { symbol: 'Sb', name: 'Antimony' }, { symbol: 'I', name: 'Iodine' }, { symbol: 'Xe', name: 'Xenon' },
+            { symbol: 'Cs', name: 'Cesium' }, { symbol: 'Ba', name: 'Barium' }, { symbol: 'La', name: 'Lanthanum' },
+            { symbol: 'Pt', name: 'Platinum' }, { symbol: 'Au', name: 'Gold' }, { symbol: 'Hg', name: 'Mercury' },
+            { symbol: 'Pb', name: 'Lead' }, { symbol: 'Bi', name: 'Bismuth' }, { symbol: 'Rn', name: 'Radon' },
+            { symbol: 'Fr', name: 'Francium' }, { symbol: 'Ra', name: 'Radium' }, { symbol: 'Ac', name: 'Actinium' },
+            { symbol: 'U', name: 'Uranium' },
+        ];
+
+        // Quiz state variables
+        let quizElements = []; // Questions for the current round
+        let missedQuestions = []; // Questions the user got wrong in the current round
+        let currentQuestion = null;
+        let score = 0;
+        let roundNumber = 0;
+
+        // DOM elements
+        const roundInfoEl = document.getElementById('round-info');
+        const questionSymbolEl = document.getElementById('question-symbol');
+        const answerInputEl = document.getElementById('answer-input');
+        const submitButtonEl = document.getElementById('submit-button');
+        const nextButtonEl = document.getElementById('next-button');
+        const feedbackEl = document.getElementById('feedback');
+        const scoreEl = document.getElementById('score');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const endMessageEl = document.getElementById('end-message');
+        const endMessageTitleEl = document.getElementById('end-message-title');
+        const finalScoreEl = document.getElementById('final-score');
+        const restartButtonEl = document.getElementById('restart-button');
+
+        // Function to shuffle an array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Function to reset the quiz and start the first round
+        function resetAndStartQuiz() {
+            roundNumber = 1;
+            score = 0;
+            missedQuestions = [];
+            
+            // Populate quizElements with all elements for the first round
+            quizElements = [...elements];
+            shuffleArray(quizElements);
+
+            // Hide the end message and show the quiz container
+            endMessageEl.classList.add('hidden');
+            quizContainerEl.classList.remove('hidden');
+
+            // Set up UI for the first round
+            roundInfoEl.textContent = `Round ${roundNumber}`;
+            nextButtonEl.textContent = "Next Question";
+            updateScore();
+            loadQuestion();
+        }
+
+        // Function to start a new round from the missed questions
+        function startNextRound() {
+            roundNumber++;
+            quizElements = [...missedQuestions];
+            missedQuestions = [];
+            shuffleArray(quizElements);
+            roundInfoEl.textContent = `Round ${roundNumber}`;
+            loadQuestion();
+        }
+
+        // Function to load a new question
+        function loadQuestion() {
+            if (quizElements.length > 0) {
+                currentQuestion = quizElements.pop();
+                questionSymbolEl.textContent = currentQuestion.symbol;
+                answerInputEl.value = '';
+                feedbackEl.textContent = '';
+                submitButtonEl.disabled = false;
+                nextButtonEl.disabled = true;
+                answerInputEl.focus();
+            } else {
+                endRound();
+            }
+        }
+
+        // Function to update the score display
+        function updateScore() {
+            scoreEl.textContent = `Correct: ${score}`;
+        }
+
+        // Function to check the answer
+        function checkAnswer() {
+            const userAnswer = answerInputEl.value.trim().toLowerCase();
+            const correctAnswer = currentQuestion.name.toLowerCase();
+
+            if (userAnswer === correctAnswer) {
+                feedbackEl.textContent = 'Correct!';
+                feedbackEl.className = 'text-center text-green-600 font-semibold';
+                score++;
+            } else {
+                feedbackEl.textContent = `Incorrect. The correct answer is ${currentQuestion.name}.`;
+                feedbackEl.className = 'text-center text-red-600 font-semibold';
+                missedQuestions.push(currentQuestion);
+            }
+
+            // Disable submit and enable next
+            submitButtonEl.disabled = true;
+            nextButtonEl.disabled = false;
+            updateScore();
+        }
+        
+        // Function to handle the end of a round
+        function endRound() {
+            if (missedQuestions.length === 0) {
+                endQuiz();
+            } else {
+                endMessageTitleEl.textContent = `Round ${roundNumber} Complete!`;
+                finalScoreEl.textContent = `You missed ${missedQuestions.length} elements. Get ready for the next round!`;
+                endMessageEl.classList.remove('hidden');
+                quizContainerEl.classList.add('hidden');
+                nextButtonEl.textContent = "Start Next Round";
+            }
+        }
+
+        // Function to handle the end of the entire quiz
+        function endQuiz() {
+            endMessageTitleEl.textContent = `Quiz Complete!`;
+            finalScoreEl.textContent = `You have correctly identified all ${elements.length} elements!`;
+            quizContainerEl.classList.add('hidden');
+            endMessageEl.classList.remove('hidden');
+        }
+
+        // Event listeners
+        submitButtonEl.addEventListener('click', checkAnswer);
+        nextButtonEl.addEventListener('click', () => {
+            if (nextButtonEl.textContent === "Start Next Round") {
+                startNextRound();
+            } else {
+                loadQuestion();
+            }
+        });
+        
+        restartButtonEl.addEventListener('click', resetAndStartQuiz);
+
+        // Allow pressing Enter to submit
+        answerInputEl.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                if (!submitButtonEl.disabled) {
+                    checkAnswer();
+                } else if (!nextButtonEl.disabled) {
+                    loadQuestion();
+                }
+            }
+        });
+        
+        // Initial setup
+        resetAndStartQuiz();
+    </script>
+</body>
+</html>
